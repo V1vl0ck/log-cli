@@ -33,56 +33,58 @@ def test_parse_log_invalid(line):
     with pytest.raises(UnsupportedFormatError):
         parse_log(line)
 
-def test_parse_logs_valid(tmp_path):
-    file = tmp_path / "server.log"
-
-    file.write_text(
+def test_parse_logs_valid() -> None:
+    text = (
         "[2026-12-07 14:32:01] [INFO] /api/users 200 120ms\n"
-        "[2026-12-07 14:32:10] [ERROR] /api/users 500 234ms\n",
-        encoding="utf-8"
+        "[2026-12-07 14:32:10] [ERROR] /api/users 500 234ms\n"
     )
 
     expected = [
-         {
+        {
             "timestamp": datetime(2026, 12, 7, 14, 32, 1),
             "level": "INFO",
             "path": "/api/users",
             "code": 200,
-            "duration_ms": 120
+            "duration_ms": 120,
         },
         {
             "timestamp": datetime(2026, 12, 7, 14, 32, 10),
             "level": "ERROR",
             "path": "/api/users",
             "code": 500,
-            "duration_ms": 234
-        }
+            "duration_ms": 234,
+        },
     ]
 
-    result = parse_logs(str(file))
+    assert parse_logs(text) == expected
 
-    assert result == expected 
 
-def test_parse_logs_empty_file(tmp_path):
-    file = tmp_path / "empty.log"
-    file.write_text("", encoding="utf-8")
+def test_parse_logs_empty() -> None:
+    assert parse_logs("") == []
 
-    assert parse_logs(str(file)) == []
 
-def test_parse_logs_missing_file(tmp_path):
-    file = tmp_path / "missing.txt"
-
-    with pytest.raises(FileNotFoundError):
-        parse_logs(str(file))
-
-def test_parse_logs_invalid_file(tmp_path):
-    file = tmp_path / "server.log"
-
-    file.write_text(
+def test_parse_logs_blank_lines() -> None:
+    text = (
+        "\n"
         "[2026-12-07 14:32:01] [INFO] /api/users 200 120ms\n"
-        "invalid log\n",
-        encoding="utf-8"
+        "\n"
+        "   \t\n"
+        "[2026-12-07 14:32:10] [ERROR] /api/users 500 234ms\n"
+        "\n"
+    )
+
+    result = parse_logs(text)
+
+    assert len(result) == 2
+    assert result[0]["code"] == 200
+    assert result[1]["code"] == 500
+
+
+def test_parse_logs_invalid() -> None:
+    text = (
+        "[2026-12-07 14:32:01] [INFO] /api/users 200 120ms\n"
+        "invalid log\n"
     )
 
     with pytest.raises(UnsupportedFormatError):
-        parse_logs(str(file))
+        parse_logs(text)

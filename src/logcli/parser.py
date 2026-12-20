@@ -43,9 +43,6 @@ def parse_log(line: str) -> LogRecord:
         "duration_ms": int(match.group("duration_ms")),
     }
 
-def parse_logs(path: str) -> list[LogRecord]:
+def parse_logs(text: str) -> list[LogRecord]:
     """Parse log entries from a file, skipping blank lines."""
-    with open(path, 'r', encoding='utf-8') as file:
-        logs = [parse_log(log) for log in file if log.strip()]
-
-    return logs
+    return [parse_log(log) for log in text.splitlines() if log.strip()]
