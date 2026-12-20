@@ -22,7 +22,7 @@ def create_status_filter(status_code: int) -> LogFilter:
     return status_filter
 
 def create_path_filter(path: str) -> LogFilter:
-    """Create a filter by path substring."""
+    """Create a filter by path."""
 
     def path_filter(logs: list[LogRecord]) -> list[LogRecord]:
         return [log for log in logs if log["path"] == path]
@@ -46,3 +46,17 @@ def create_date_range_filter(
         ]
 
     return date_range_filter
+
+def create_pipeline(filters: list[LogFilter]) -> LogFilter:
+    """Create a pipeline that applies filters sequentially."""
+
+    filters = filters.copy()
+
+    def pipeline(logs: list[LogRecord]) -> list[LogRecord]:
+        logs = logs.copy()
+
+        for filter in filters:
+            logs = filter(logs)
+
+        return logs
+    return pipeline

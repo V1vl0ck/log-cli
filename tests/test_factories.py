@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date
 
 import pytest
 
@@ -6,57 +6,10 @@ from logcli.factories import (
     create_date_range_filter,
     create_level_filter,
     create_path_filter,
+    create_pipeline,
     create_status_filter,
 )
 from logcli.models import LogFilter, LogRecord
-
-
-@pytest.fixture
-def logs() -> list[LogRecord]:
-    return [
-        {
-            "timestamp": datetime(2026, 12, 1, 10, 0, 0),
-            "level": "INFO",
-            "path": "/api/users",
-            "code": 200,
-            "duration_ms": 120,
-        },
-        {
-            "timestamp": datetime(2026, 12, 3, 12, 30, 0),
-            "level": "ERROR",
-            "path": "/api/users",
-            "code": 500,
-            "duration_ms": 234,
-        },
-        {
-            "timestamp": datetime(2026, 12, 5, 14, 0, 0),
-            "level": "WARNING",
-            "path": "/api/products",
-            "code": 404,
-            "duration_ms": 45,
-        },
-        {
-            "timestamp": datetime(2026, 12, 7, 16, 15, 0),
-            "level": "ERROR",
-            "path": "/api/orders",
-            "code": 500,
-            "duration_ms": 312,
-        },
-        {
-            "timestamp": datetime(2026, 12, 9, 23, 59, 59),
-            "level": "INFO",
-            "path": "/api/products",
-            "code": 200,
-            "duration_ms": 88,
-        },
-        {
-            "timestamp": datetime(2026, 12, 11, 18, 45, 0),
-            "level": "DEBUG",
-            "path": "/health",
-            "code": 200,
-            "duration_ms": 15,
-        },
-    ]
 
 
 def test_level_filter(logs: list[LogRecord]):
@@ -153,3 +106,53 @@ def test_filters_no_matches(
     filter_func: LogFilter,
 ) -> None:
     assert filter_func(logs) == []
+
+def test_pipeline_single_filter(logs: list[LogRecord]) -> None:
+    pipeline = create_pipeline([
+        create_level_filter("ERROR"),
+    ])
+    expected = [logs[1], logs[3]]
+
+    result = pipeline(logs)
+
+    assert result == expected
+
+def test_pipeline_multiple_filters(logs: list[LogRecord]) -> None:
+    pipeline = create_pipeline([
+        create_status_filter(200),
+        create_path_filter("/api/users"),
+    ])
+    expected = [logs[0]]
+
+    result = pipeline(logs)
+
+    assert result == expected
+
+def test_pipeline_empty_filters(logs: list[LogRecord]) -> None:
+    pipeline = create_pipeline([])
+    expected = logs.copy()
+
+    result = pipeline(logs)
+
+    assert result == expected
+    assert result is not logs
+
+def test_pipeline_empty_input() -> None:
+    pipeline = create_pipeline([
+        create_level_filter("ERROR"),
+        create_status_filter(500),
+    ])
+
+    result = pipeline([])
+
+    assert result == []
+
+def test_pipeline_no_matches(logs: list[LogRecord]) -> None:
+    pipeline = create_pipeline([
+        create_level_filter("ERROR"),
+        create_status_filter(200),
+    ])
+
+    result = pipeline(logs)
+
+    assert result == []
