@@ -220,7 +220,7 @@ log-cli/
 Команда запуска:
 
 ```bash
-python -m pytest tests/ -v
+python -m pytest tests
 ```
 
 ```text
