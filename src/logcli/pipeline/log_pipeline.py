@@ -1,8 +1,8 @@
 from collections.abc import Iterable, Iterator
 
+from logcli.decorators import measure_time
 from logcli.factories import create_pipeline
 from logcli.models import LogFilter, LogRecord
-from logcli.decorators import measure_time
 
 
 class LogPipeline:
