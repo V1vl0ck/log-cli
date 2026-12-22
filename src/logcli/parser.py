@@ -16,8 +16,6 @@ LOG_PATTERN = re.compile(
     r"(?P<duration_ms>\d+)ms"
 )
 
-TIMESTAMP_FORMAT = "%Y-%m-%d %H:%M:%S"
-
 
 def parse_log(line: str) -> LogRecord:
     """Parse and validate a single log entry."""
@@ -31,9 +29,7 @@ def parse_log(line: str) -> LogRecord:
         raise UnsupportedFormatError(f"Invalid status code: {code}")
     
     try:
-        timestamp = datetime.strptime(
-        match.group("timestamp"), TIMESTAMP_FORMAT
-    )
+        timestamp = datetime.fromisoformat(match.group("timestamp"))
     except ValueError as exc:
         raise UnsupportedFormatError("Invalid timestamp") from exc
 

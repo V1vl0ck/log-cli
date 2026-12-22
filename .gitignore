@@ -8,3 +8,5 @@ data/app.log
 data/*.json
 .coverage
 htmlcov/
+data/profile.log
+*.prof
