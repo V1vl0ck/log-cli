@@ -314,6 +314,7 @@ python -m timeit -n 100000 -r 5 -s "from datetime import datetime; timestamp = '
 ## Автор
 
 - Автор: Даниил Чудинов
+- Группа: ИТ-2
 - GitHub: [V1vl0ck](https://github.com/V1vl0ck)
 - Репозиторий: [log-cli](https://github.com/V1vl0ck/log-cli)
 
