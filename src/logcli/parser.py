@@ -3,6 +3,8 @@
 import re
 from datetime import datetime
 
+from logcli.decorators import count_calls
+
 from .exceptions import UnsupportedFormatError
 from .models import LogRecord
 
@@ -43,6 +45,7 @@ def parse_log(line: str) -> LogRecord:
         "duration_ms": int(match.group("duration_ms")),
     }
 
+@count_calls
 def parse_logs(text: str) -> list[LogRecord]:
     """Parse log entries from a file, skipping blank lines."""
     return [parse_log(log) for log in text.splitlines() if log.strip()]
