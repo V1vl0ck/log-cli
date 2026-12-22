@@ -2,6 +2,7 @@ from collections.abc import Iterable, Iterator
 
 from logcli.factories import create_pipeline
 from logcli.models import LogFilter, LogRecord
+from logcli.decorators import measure_time
 
 
 class LogPipeline:
@@ -9,6 +10,7 @@ class LogPipeline:
         self._filters = list(filters)
         self._pipeline = create_pipeline(self._filters)
 
+    @measure_time
     def process(self, logs: list[LogRecord]) -> list[LogRecord]:
         return self._pipeline(logs)
 

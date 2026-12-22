@@ -2,9 +2,12 @@
 
 from pathlib import Path
 
+from logcli.decorators import log_calls
+
 from .exceptions import LogReadError
 
 
+@log_calls
 def read_log_file(path: str | Path) -> str:
     """Read log file contents as UTF-8 text."""
     try:
