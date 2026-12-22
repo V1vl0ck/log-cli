@@ -1,0 +1,6 @@
+[2026-12-01 10:00:00] [INFO] /api/users 200 120ms
+[2026-12-03 12:30:00] [ERROR] /api/users 500 234ms
+[2026-12-05 14:00:00] [WARNING] /api/products 404 45ms
+[2026-12-07 16:15:00] [ERROR] /api/orders 500 312ms
+[2026-12-09 23:59:59] [INFO] /api/products 200 88ms
+[2026-12-11 18:45:00] [DEBUG] /health 200 15ms
